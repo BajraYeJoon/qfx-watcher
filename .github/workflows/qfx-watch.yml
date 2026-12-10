@@ -2,8 +2,8 @@ name: QFX Doomsday watcher
 
 on:
   schedule:
-    # Every 10 min. Each run polls internally every 70s for ~11 min.
-    # cancel-in-progress below kills stale queued runs so a fresh run always starts.
+    # Fallback only. Primary trigger = Cloudflare Worker cron every 2 min
+    # (see cloudflare/worker.js). GitHub schedule alone is unreliable here.
     - cron: '*/10 * * * *'
   workflow_dispatch:
     inputs:
@@ -12,9 +12,8 @@ on:
         type: boolean
         default: false
 
-concurrency:
-  group: qfx-watcher
-  cancel-in-progress: true
+# No concurrency group: 2-min triggers overlap on purpose. Each run = 1 fast check.
+# Duplicate alerts prevented by state cache (best effort under overlap).
 
 jobs:
   watch:
@@ -44,7 +43,7 @@ jobs:
           restore-keys: |
             qfx-state-
 
-      - name: Poll loop (70s interval, ~6 cycles)
+      - name: Single check
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
@@ -53,11 +52,8 @@ jobs:
           if [ "${{ inputs.test_alert }}" = "true" ]; then
             node qfx-watch.mjs --test-telegram
           fi
-          for i in $(seq 1 6); do
-            echo "=== cycle $i at $(date -u +%FT%TZ) ==="
-            node qfx-watch.mjs --once
-            if [ "$i" -lt 6 ]; then sleep 70; fi
-          done
+          echo "=== check at $(date -u +%FT%TZ) ==="
+          node qfx-watch.mjs --once
 
       - name: Save notify state
         if: always()

@@ -44,10 +44,19 @@ TELEGRAM_BOT_TOKEN=xxx TELEGRAM_CHAT_ID=yyy node qfx-watch.mjs --interval 60
 ```
 
 ## Speed reality
-- GitHub Actions cron has a 5-min minimum and can be delayed; the internal loop
-  gives ~2-min granularity while a run is active. Good, free, always-on.
-- Absolute fastest = run `--interval 60` on a VPS / your always-on PC.
-- Never poll faster than ~30s; avoid getting blocked.
+- Primary trigger: Cloudflare Worker cron every 2 min -> dispatch workflow.
+  Each run = 1 fast check. GitHub `schedule:` kept only as fallback.
+- GitHub runner queue can still delay a start. No free system guarantees <2 min.
+- Guaranteed-fastest = run `--interval 70` on an always-on machine.
+- Never poll the QFX site faster than ~30s; avoid getting blocked.
+
+## Cloudflare trigger setup
+1. GitHub -> Settings -> Developer settings -> Fine-grained tokens:
+   repo `BajraYeJoon/qfx-watcher`, permission Actions = Read and write. Copy token.
+2. Cloudflare dashboard -> Workers & Pages -> Create Worker -> paste `cloudflare/worker.js` -> Deploy.
+3. Worker -> Settings -> Variables and Secrets -> Add secret `GH_TOKEN` = token above.
+4. Worker -> Settings -> Triggers -> Cron Triggers -> add `*/2 * * * *`.
+5. Done. Every 2 min a run starts; booking alert fires anytime it detects tickets.
 
 ## Tuning
 - Title match: edit `titleMatches()` in `qfx-watch.mjs`.
