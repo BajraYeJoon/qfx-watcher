@@ -218,8 +218,8 @@ function dueStatusSlot(state) {
   for (const slot of STATUS_TIMES) {
     const [h, min] = slot.split(':').map(Number);
     const slotMin = h * 60 + min;
-    // Due from slot time until 20 min after (covers cron delay / 90s loop).
-    if (now.minutes >= slotMin && now.minutes < slotMin + 20) {
+    // Due from slot time until 45 min after (covers GitHub cron/queue delay).
+    if (now.minutes >= slotMin && now.minutes < slotMin + 45) {
       const key = now.dateStr + '@' + slot;
       if (!state.statusSent[key]) return { key, slot, now };
     }

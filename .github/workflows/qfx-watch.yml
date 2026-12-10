@@ -2,9 +2,9 @@ name: QFX Doomsday watcher
 
 on:
   schedule:
-    # Every 15 min. Each run polls internally every 70s for ~18 min,
-    # so coverage is continuous with 70-second detection granularity.
-    - cron: '*/15 * * * *'
+    # Every 10 min. Each run polls internally every 70s for ~11 min.
+    # cancel-in-progress below kills stale queued runs so a fresh run always starts.
+    - cron: '*/10 * * * *'
   workflow_dispatch:
     inputs:
       test_alert:
@@ -14,7 +14,7 @@ on:
 
 concurrency:
   group: qfx-watcher
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   watch:
@@ -44,7 +44,7 @@ jobs:
           restore-keys: |
             qfx-state-
 
-      - name: Poll loop (70s interval, ~12 cycles)
+      - name: Poll loop (70s interval, ~6 cycles)
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
@@ -53,10 +53,10 @@ jobs:
           if [ "${{ inputs.test_alert }}" = "true" ]; then
             node qfx-watch.mjs --test-telegram
           fi
-          for i in $(seq 1 12); do
+          for i in $(seq 1 6); do
             echo "=== cycle $i at $(date -u +%FT%TZ) ==="
             node qfx-watch.mjs --once
-            if [ "$i" -lt 12 ]; then sleep 70; fi
+            if [ "$i" -lt 6 ]; then sleep 70; fi
           done
 
       - name: Save notify state
