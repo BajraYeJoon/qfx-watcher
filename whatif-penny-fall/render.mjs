@@ -70,10 +70,12 @@ try {
       console.error(`ffmpeg failed to start: ${ffError.message}`);
       console.error('Install it first: sudo apt-get install -y ffmpeg  (the GitHub Actions workflow now does this).');
       process.exitCode = 1;
-      return;
+    } else if (ffCode !== 0) {
+      console.error(`ffmpeg exited with code ${ffCode}`);
+      process.exitCode = 1;
+    } else {
+      console.log(`video done ${a} (${n1} frames @ ${fps}fps)`);
     }
-    if (ffCode !== 0) { console.error(`ffmpeg exited with code ${ffCode}`); process.exitCode = 1; return; }
-    console.log(`video done ${a} (${n1} frames @ ${fps}fps)`);
   }
 } finally {
   await browser.close(); server.close();
