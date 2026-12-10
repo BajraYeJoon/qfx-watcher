@@ -14,3 +14,10 @@ whatif-penny-fall/stills_out/
 whatif-penny-fall/frames_out/
 whatif-penny-fall/*.mp4
 whatif-penny-fall/audio/*.wav
+
+kit/
+whatif_armor/audio/
+whatif_armor/audio_final/
+whatif_armor/preview_*.mp4
+whatif_armor/poster_preview.png
+whatif_armor/stills_test/

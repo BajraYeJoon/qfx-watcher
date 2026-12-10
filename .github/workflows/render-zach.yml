@@ -37,11 +37,28 @@ jobs:
           GL: swiftshader
         run: node render.mjs video whatif_armor.mp4 ${{ inputs.fps }}
 
-      - name: Scale to 1080x1920
+      - name: Voiceover (Kokoro af_heart, different voice from Zack style)
         working-directory: whatif_armor
         run: |
-          ffmpeg -y -i whatif_armor.mp4 -vf scale=1080:1920:flags=lanczos \
-            -c:v libx264 -crf 17 -pix_fmt yuv420p whatif_armor_1080x1920.mp4
+          mkdir -p ../kit/models
+          curl -sSL -o ../kit/models/kokoro-v1.0.onnx \
+            https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/kokoro-v1.0.int8.onnx
+          curl -sSL -o ../kit/models/voices-v1.0.bin \
+            https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/voices-v1.0.bin
+          pip install -q kokoro-onnx espeakng-loader soundfile
+          KOKORO_KIT=$GITHUB_WORKSPACE/kit python3 ../tools/tts_kokoro.py af_heart 0.88
+          cp audio/vo_kokoro.wav audio/vo.wav
+          ffprobe -v error -show_entries format=duration -of csv=p=0 audio/vo.wav
+
+      - name: Scale to 1080x1920 + mux voice
+        working-directory: whatif_armor
+        run: |
+          ffmpeg -y -i whatif_armor.mp4 -i audio/vo.wav \
+            -map 0:v -map 1:a \
+            -vf scale=1080:1920:flags=lanczos \
+            -c:v libx264 -crf 17 -pix_fmt yuv420p \
+            -af "apad,loudnorm=I=-14:TP=-1.5" -c:a aac -b:a 192k -shortest \
+            whatif_armor_1080x1920.mp4
           ls -lh *.mp4
 
       - uses: actions/upload-artifact@v4
