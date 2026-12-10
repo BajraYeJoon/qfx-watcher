@@ -1,6 +1,6 @@
 {
   "title": "What if you dropped a penny off a skyscraper?",
-  "duration": 34.0,
+  "duration": 36.0,
   "voice": "am_michael",
   "speed": 1.12,
   "lines": [
@@ -14,6 +14,6 @@
     { "id": "tap",    "start": 26.60, "text": "So it would tap..." },
     { "id": "tap2",   "start": 28.45, "text": "not crack your head." },
     { "id": "payoff", "start": 30.60, "text": "A falling penny is harmless." },
-    { "id": "follow", "start": 32.45, "text": "Follow for more." }
+    { "id": "follow", "start": 33.15, "text": "Follow for more what-ifs." }
   ]
 }

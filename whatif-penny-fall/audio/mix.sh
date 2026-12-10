@@ -19,10 +19,10 @@ done
 
 ffmpeg -y -v error \
   -i "$VIDEO_IN" -i "$VO" -i "$SFX" \
-  -filter_complex "[1:a]aresample=48000,highpass=f=70,acompressor=threshold=-18dB:ratio=3:attack=5:release=120[vo]; \
+  -filter_complex "[1:a]aresample=48000,highpass=f=70,acompressor=threshold=-18dB:ratio=3:attack=5:release=120,asplit=2[vo][sc]; \
 [2:a]aresample=48000,volume=0.55[sfx]; \
-[vo][sfx]sidechaincompress=threshold=0.03:ratio=8:attack=20:release=250[ducked]; \
-[sfx][ducked]amix=inputs=2:duration=longest:dropout_transition=0, loudnorm=I=-14:TP=-1.5:LRA=8[a]" \
+[sc][sfx]sidechaincompress=threshold=0.03:ratio=8:attack=20:release=250[ducked]; \
+[vo][ducked]amix=inputs=2:duration=longest:dropout_transition=0, loudnorm=I=-14:TP=-1.5:LRA=8[a]" \
   -map 0:v -map "[a]" -c:v copy -c:a aac -b:a 160k -movflags +faststart \
   "$VIDEO_OUT"
 

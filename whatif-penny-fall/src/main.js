@@ -9,7 +9,7 @@ const W = 720, H = 1280;
 const cv = document.getElementById('c');
 const ctx = cv.getContext('2d');
 
-export const DURATION = 34.0;
+export const DURATION = 36.0;
 export const FPS = 30;
 
 // ---------- helpers (pure, seeded — never Math.random / Date) ----------
@@ -102,7 +102,7 @@ const SHOTS = [
   { start: 18.0, end: 22.5, draw: shot5 },
   { start: 22.5, end: 26.5, draw: shot6 },
   { start: 26.5, end: 30.5, draw: shot7 },
-  { start: 30.5, end: 34.0, draw: shot8 },
+  { start: 30.5, end: 36.0, draw: shot8 },
 ];
 const CAPTIONS = [
   [0.00, 'What if you dropped'], [0.85, 'a penny'], [1.55, 'from a skyscraper?'],
@@ -113,6 +113,7 @@ const CAPTIONS = [
   [22.50, 'That is slower'], [23.50, 'than a falling cat.'],
   [26.50, 'So it would tap…'], [27.90, 'not crack…'], [29.30, 'your head.'],
   [30.50, 'A falling coin'], [31.50, 'is harmless.'],
+  [33.15, 'Follow for more'], [34.30, 'what-ifs.'],
 ];
 const FADES = [[7.82, 8.0, 8.08, 8.3]]; // dip to black on the BUT turn
 function captionAt(t) {
@@ -343,7 +344,7 @@ function shot8(t) { // payoff: coin lands softly, thumbs up, loop cue
   ctx.save(); ctx.translate(360, 210); ctx.scale(s, s);
   text('HARMLESS.', 0, -30, 78, '#ffd66e'); text('A falling penny is just…', 0, 36, 38);
   ctx.restore();
-  if (t > 1.6) { const s2 = backOut(seg(t, 1.6, 2.2)); ctx.save(); ctx.translate(360, 1120); ctx.scale(s2, s2); text('▶ FOLLOW for more what-ifs', 0, 0, 40, '#fff'); ctx.restore(); }
+  if (t > 2.65) { const s2 = backOut(seg(t, 2.65, 3.25)); ctx.save(); ctx.translate(360, 1120); ctx.scale(s2, s2); text('▶ FOLLOW for more what-ifs', 0, 0, 40, '#fff'); ctx.restore(); }
 }
 // ---------- timeline ----------
 function fadeBlack(t) {

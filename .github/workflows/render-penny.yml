@@ -75,7 +75,7 @@ jobs:
         run: |
           python3 audio/tts_kokoro.py
           python3 audio/synth_sfx.py script.json audio/sfx.wav
-          ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1 audio/vo.wav audio/sfx.wav
+          for f in audio/vo.wav audio/sfx.wav; do echo "== $f"; ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1 "$f"; done
       - name: Render video frames -> MP4 (720x1280)
         working-directory: whatif-penny-fall
         env:
@@ -87,8 +87,10 @@ jobs:
           ffmpeg -y -i penny_fall_silent.mp4 -vf scale=1080:1920:flags=lanczos \
             -c:v libx264 -crf 17 -pix_fmt yuv420p -an penny_fall_1080x1920_silent.mp4
           bash audio/mix.sh penny_fall_1080x1920_silent.mp4 penny_fall_1080x1920.mp4 audio/vo.wav audio/sfx.wav
-          ffprobe -v error -show_entries stream=width,height,r_frame_rate,nb_frames,codec_type -show_entries format=duration,size -of default=noprint_wrappers=1 penny_fall_1080x1920.mp4
+          ffprobe -v error -show_entries stream=width,height,r_frame_rate,nb_frames,codec_type,codec_name -show_entries format=duration,size -of default=noprint_wrappers=1 penny_fall_1080x1920.mp4
+          ffprobe -v error -select_streams a:0 -show_entries stream=codec_name,codec_type -of default=noprint_wrappers=1 penny_fall_1080x1920.mp4
           ls -lh *.mp4 audio/*.wav
+          python3 -c "import json; d=json.load(open('audio/lines.json')); bad=[l for l in d['lines'] if l.get('overflow')]; print('VO lines:', len(d['lines']), '| overflow:', len(bad)); [print(' OVERFLOW', l['id'], l['start'], '+', l['measured_dur']) for l in bad]; assert not bad, 'voiceover overflow — shorten a line or extend duration' "
       - uses: actions/upload-artifact@v4
         with:
           name: penny-fall-1080x1920
