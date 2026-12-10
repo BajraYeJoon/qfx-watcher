@@ -4,7 +4,7 @@ import { gunArm, bullet, sword, shield, mace, arrow, bow, stand, glowSprite, spa
 import { materials } from './materials.js';
 import { kf, lerp, smooth, easeOut, easeIn, easeInOut, range, clamp, V, cam, place, shake, ikArm } from './anim.js';
 
-export const DURATION = 29.49;
+export const DURATION = 31.49;
 
 // [start, text, end?]
 export const CAPTIONS = [
@@ -15,7 +15,7 @@ export const CAPTIONS = [
   [14.9, 'the blunt force'], [15.9, 'across more area'], [17.3, 'lessening'], [18.0, 'its impact'],
   [18.9, 'But these materials'], [20.2, "weren't"], [20.5, 'very good'], [21.3, 'at stopping'],
   [22.0, 'arrows'], [22.7, 'which had'], [23.3, 'enough energy'], [24.2, 'to enter'], [24.8, 'the armor'],
-  [25.4, 'So a bullet'], [26.3, 'would have'], [26.7, 'no trouble'], [27.5, 'going'], [28.0, 'right through', 28.8],
+  [25.4, 'So a bullet'], [26.3, 'would have'], [26.7, 'no trouble'], [27.5, 'going'], [28.0, 'right through', 29.3], [29.6, 'never bulletproof', 31.2],
 ];
 // [fadeInStart, fullStart, fullEnd, fadeOutEnd] to black
 export const FADES = [[6.02, 6.2, 6.3, 6.46]];
@@ -415,7 +415,7 @@ function shot9({ makeStage }) {
   spM.position.copy(hM.point); scene.add(spM);
   const c = cam(34);
   const tP = 1.05, tM = 2.55;
-  const xAt = (t) => kf(t, [[0, -1.0], [tP, hP.point.x], [tM, hM.point.x], [4.1, 3.0]], x => x);
+  const xAt = (t) => kf(t, [[0, -1.0], [tP, hP.point.x], [tM, hM.point.x], [4.1, hM.point.x + 0.22]], x => x);
   return {
     scene, camera: c,
     update(t) {

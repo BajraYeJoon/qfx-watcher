@@ -37,7 +37,7 @@ jobs:
           GL: swiftshader
         run: node render.mjs video whatif_armor.mp4 ${{ inputs.fps }}
 
-      - name: Voiceover (Kokoro af_heart, different voice from Zack style)
+      - name: Voiceover (Kokoro am_adam male narrator, distinct from Zack's default voice)
         working-directory: whatif_armor
         run: |
           mkdir -p ../kit/models
@@ -46,8 +46,8 @@ jobs:
           curl -sSL -o ../kit/models/voices-v1.0.bin \
             https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/voices-v1.0.bin
           pip install -q kokoro-onnx espeakng-loader soundfile
-          KOKORO_KIT=$GITHUB_WORKSPACE/kit python3 ../tools/tts_kokoro.py af_heart 0.88
-          python3 ../tools/pad_vo.py audio audio/vo.wav
+          KOKORO_KIT=$GITHUB_WORKSPACE/kit python3 ../tools/tts_kokoro.py am_adam 1.05
+          python3 ../tools/pad_vo.py audio audio/vo.wav "0,6.1,10.7,18.9,25.4,28.1"
           ffprobe -v error -show_entries format=duration -of csv=p=0 audio/vo.wav
 
       - name: Scale to 1080x1920 + mux voice
