@@ -48,7 +48,6 @@ jobs:
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-          STATUS_TIMES: ${{ vars.STATUS_TIMES || '12:30,18:30' }}
         run: |
           set +e
           if [ "${{ inputs.test_alert }}" = "true" ]; then

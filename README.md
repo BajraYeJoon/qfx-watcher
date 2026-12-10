@@ -7,8 +7,8 @@ when booking/tickets look open. Runs on GitHub Actions, checks every ~2 minutes.
 - Movie title match (`avengers` + `doomsday`) on home / now-showing / coming-soon.
 - Booking signals: "Buy ticket", "Book now", showtimes, seat/date/time pickers.
 - Alert fires **once** per state (deduped via `.qfx-watch-state.json`, cached between runs).
-- **Scheduled status** at `STATUS_TIMES` (default `12:30,18:30` Asia/Kathmandu)
-  so you get midday + evening "not available yet" pings, not spam every cycle.
+- **Scheduled status** at 12:30 + 18:30 Asia/Kathmandu (hardcoded `STATUS_TIMES`
+  in `qfx-watch.mjs`) so you get midday + evening "not available yet" pings, not spam.
   Booking-open alert fires immediately, anytime, independent of schedule.
 
 ## Security first

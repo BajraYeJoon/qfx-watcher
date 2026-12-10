@@ -45,13 +45,11 @@ const STATE_PATH = path.resolve(String(arg('--state', '.qfx-watch-state.json')))
 const DRY_RUN = process.argv.includes('--dry-run');
 const BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN;
 const CHAT_ID = process.env.TELEGRAM_CHAT_ID;
-// Scheduled status pings (Kathmandu), comma-list "HH:MM,HH:MM". Empty/off = disabled.
+// Scheduled status pings (Kathmandu). Hardcoded here — no Actions variable needed.
+// Change these two times in code if wanted. [] = disabled.
 // Real booking alert fires immediately anytime, independent of this.
-const STATUS_TIMES_RAW = (process.env.STATUS_TIMES ?? '12:30,18:30').trim();
-const STATUS_TIMES = (!STATUS_TIMES_RAW || STATUS_TIMES_RAW === '0' || /off/i.test(STATUS_TIMES_RAW))
-  ? []
-  : STATUS_TIMES_RAW.split(',').map((s) => s.trim()).filter((s) => /^\d{2}:\d{2}$/.test(s));
-const STATUS_TZ = process.env.STATUS_TZ || 'Asia/Kathmandu';
+const STATUS_TIMES = ['12:30', '18:30'];
+const STATUS_TZ = 'Asia/Kathmandu';
 
 const norm = (s) => (s || '').replace(/\s+/g, ' ').trim();
 
