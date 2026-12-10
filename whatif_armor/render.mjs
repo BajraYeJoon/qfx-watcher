@@ -22,7 +22,7 @@ const page = await browser.newPage({ viewport: { width: 720, height: 1280 } });
 page.on('console', m => { if (m.type() === 'error' || m.type() === 'warning') console.log('[page]', m.text()); });
 page.on('pageerror', e => console.log('[pageerror]', e.message));
 await page.goto(`http://localhost:${port}/index.html?render=1`);
-await page.waitForFunction(() => window.renderAt && window.ready);
+await page.waitForFunction(() => window.renderAt && window.ready, null, { timeout: 180000 });
 await page.evaluate(() => window.ready);
 const shot = () => page.screenshot({ clip: { x: 0, y: 0, width: 720, height: 1280 }, type: 'png' });
 

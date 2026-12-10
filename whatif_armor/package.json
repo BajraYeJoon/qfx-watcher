@@ -11,6 +11,7 @@
   "license": "ISC",
   "type": "commonjs",
   "dependencies": {
+    "@fontsource/montserrat": "^5.3.1",
     "playwright": "^1.65.2",
     "three": "^0.187.0"
   }
