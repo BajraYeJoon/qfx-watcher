@@ -1,0 +1,54 @@
+name: Render what-if video (heavy renders)
+
+# Manual only: render a full-res Blender video on GitHub free runners.
+on:
+  workflow_dispatch:
+    inputs:
+      resolution:
+        description: 'Resolution'
+        type: choice
+        default: '720x1280'
+        options: ['360x640', '720x1280', '1080x1920']
+      frames:
+        description: 'Last frame (24fps, 120 = 5s)'
+        type: string
+        default: '120'
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Blender
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq blender ffmpeg xvfb
+          blender --version | head -2
+
+      - name: Render frames (Eevee, headless)
+        env:
+          RES_X: ${{ split(inputs.resolution, 'x')[0] }}
+          RES_Y: ${{ split(inputs.resolution, 'x')[1] }}
+          FRAME_END: ${{ inputs.frames }}
+          OUTPUT_DIR: ${{ github.workspace }}/frames
+        run: |
+          xvfb-run -a blender -b --factory-startup -noaudio \
+            -P whatif_asteroid.py \
+            -o ${{ github.workspace }}/frames/frame_ -a
+
+      - name: Encode MP4 (captions burned later, music-free)
+        run: |
+          ffmpeg -y -framerate 24 -i frames/frame_%04d.png \
+            -c:v libx264 -pix_fmt yuv420p -movflags +faststart \
+            whatif_asteroid.mp4
+          ls -lh whatif_asteroid.mp4
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: whatif_asteroid-video
+          path: whatif_asteroid.mp4
+          retention-days: 30
