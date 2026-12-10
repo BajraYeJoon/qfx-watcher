@@ -45,6 +45,8 @@ const STATE_PATH = path.resolve(String(arg('--state', '.qfx-watch-state.json')))
 const DRY_RUN = process.argv.includes('--dry-run');
 const BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN;
 const CHAT_ID = process.env.TELEGRAM_CHAT_ID;
+// Heartbeat status ping interval in minutes. 0 = off. Default 2 (every cycle).
+const STATUS_EVERY_MINUTES = Number(process.env.STATUS_EVERY_MINUTES ?? '2');
 
 const norm = (s) => (s || '').replace(/\s+/g, ' ').trim();
 
@@ -194,6 +196,20 @@ async function inspectDetail(page, url) {
   }
 }
 
+function buildStatusMessage(result) {
+  const status = result.bookingOpen
+    ? 'BOOKING OPEN / TICKETS LIKELY AVAILABLE'
+    : result.found
+      ? 'FOUND, but booking not confirmed open yet'
+      : 'NOT AVAILABLE YET';
+  const lines = [];
+  lines.push('QFX status: Avengers: Doomsday -> ' + status);
+  lines.push('Checked: ' + result.checkedAt);
+  if (result.bestUrl) lines.push('URL: ' + result.bestUrl);
+  lines.push('Target: https://www.qfxcinemas.com/');
+  return lines.join('\n');
+}
+
 function buildMessage(result) {
   const lines = [];
   lines.push('QFX ticket alert: Avengers: Doomsday');
@@ -316,6 +332,23 @@ async function main() {
         log('Movie found but booking not confirmed open yet.');
       } else {
         log('No match found yet.');
+      }
+
+      // Heartbeat status message (so you know it is alive, not just silent).
+      if (STATUS_EVERY_MINUTES > 0 && !result.bookingOpen) {
+        const lastStatusAt = state.lastStatusAt ? Date.parse(state.lastStatusAt) : 0;
+        const due = Date.now() - lastStatusAt >= STATUS_EVERY_MINUTES * 60000;
+        if (due) {
+          const msg = buildStatusMessage(result);
+          if (DRY_RUN) {
+            log('[dry-run] Would send status message:\n' + msg);
+          } else {
+            await sendTelegram(msg);
+            state.lastStatusAt = new Date().toISOString();
+            saveState(state);
+            log('Heartbeat status sent.');
+          }
+        }
       }
 
       if (process.env.NOTIFY_ON_FOUND === '1' && result.found && !result.bookingOpen) {

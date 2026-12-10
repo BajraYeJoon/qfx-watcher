@@ -7,6 +7,8 @@ when booking/tickets look open. Runs on GitHub Actions, checks every ~2 minutes.
 - Movie title match (`avengers` + `doomsday`) on home / now-showing / coming-soon.
 - Booking signals: "Buy ticket", "Book now", showtimes, seat/date/time pickers.
 - Alert fires **once** per state (deduped via `.qfx-watch-state.json`, cached between runs).
+- **Heartbeat status** every `STATUS_EVERY_MINUTES` (default 2) so you also get
+  "not available yet" pings, not only the big alert. Set `0` to disable.
 
 ## Security first
 The bot token you posted in chat is **compromised**. Revoke it:
