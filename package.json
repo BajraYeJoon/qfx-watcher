@@ -1,0 +1,13 @@
+{
+  "name": "qfx-doomsday-watcher",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "node qfx-watch.mjs --once",
+    "watch": "node qfx-watch.mjs",
+    "install-browser": "playwright install chromium"
+  },
+  "dependencies": {
+    "playwright": "^1.52.0"
+  }
+}

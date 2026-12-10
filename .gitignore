@@ -1,0 +1,5 @@
+node_modules/
+.qfx-watch-state.json
+playwright-report/
+test-results/
+.env
