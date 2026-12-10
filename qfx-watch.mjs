@@ -271,6 +271,16 @@ async function runCheck() {
 }
 
 async function main() {
+  if (process.argv.includes('--test-telegram')) {
+    if (!BOT_TOKEN || !CHAT_ID) {
+      console.error('Missing TELEGRAM_BOT_TOKEN or TELEGRAM_CHAT_ID.');
+      process.exit(2);
+    }
+    await sendTelegram('QFX watcher test: Telegram wiring works. Waiting for Avengers: Doomsday.');
+    log('Test Telegram message sent.');
+    return;
+  }
+
   if (!DRY_RUN && (!BOT_TOKEN || !CHAT_ID)) {
     console.error('Missing TELEGRAM_BOT_TOKEN or TELEGRAM_CHAT_ID.');
     console.error('Set env vars, or use --dry-run to test detection only.');

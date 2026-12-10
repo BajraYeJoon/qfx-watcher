@@ -6,6 +6,11 @@ on:
     # so coverage is continuous with 2-minute detection granularity.
     - cron: '*/15 * * * *'
   workflow_dispatch:
+    inputs:
+      test_alert:
+        description: 'Send a test Telegram message, then run normal checks'
+        type: boolean
+        default: false
 
 concurrency:
   group: qfx-watcher
@@ -45,6 +50,9 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
           set +e
+          if [ "${{ inputs.test_alert }}" = "true" ]; then
+            node qfx-watch.mjs --test-telegram
+          fi
           for i in $(seq 1 9); do
             echo "=== cycle $i at $(date -u +%FT%TZ) ==="
             node qfx-watch.mjs --once
