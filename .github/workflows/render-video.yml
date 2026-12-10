@@ -31,11 +31,14 @@ jobs:
 
       - name: Render frames (Eevee, headless)
         env:
-          RES_X: ${{ split(inputs.resolution, 'x')[0] }}
-          RES_Y: ${{ split(inputs.resolution, 'x')[1] }}
+          RESOLUTION: ${{ inputs.resolution }}
           FRAME_END: ${{ inputs.frames }}
           OUTPUT_DIR: ${{ github.workspace }}/frames
         run: |
+          # GitHub Actions expressions have no string-split helper — parse in shell.
+          export RES_X="${RESOLUTION%x*}"
+          export RES_Y="${RESOLUTION#*x}"
+          echo "Rendering at ${RES_X}x${RES_Y} frames 1-${FRAME_END}"
           xvfb-run -a blender -b --factory-startup -noaudio \
             -P whatif_asteroid.py \
             -o ${{ github.workspace }}/frames/frame_ -a
