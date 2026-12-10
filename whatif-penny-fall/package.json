@@ -1,12 +1,15 @@
 {
   "name": "whatif-penny-fall",
   "version": "1.0.0",
-  "description": "Silent hand-drawn 9:16 what-if short (no voiceover, no Blender). Frames drawn in code, rendered on GitHub Actions.",
+  "description": "Hand-drawn 9:16 what-if short with Kokoro voiceover + code-synthesized SFX/music (no Blender). Frames drawn in code, rendered on GitHub Actions.",
   "private": true,
   "type": "module",
   "scripts": {
     "stills": "node render.mjs stills 0.5,4.5,9,13,20,24,28,32 stills_out",
     "video": "node render.mjs video penny_fall_silent.mp4 30",
+    "vo": "python3 audio/tts_kokoro.py",
+    "sfx": "python3 audio/synth_sfx.py script.json audio/sfx.wav",
+    "mix": "bash audio/mix.sh penny_fall_1080x1920_silent.mp4 penny_fall_1080x1920.mp4 audio/vo.wav audio/sfx.wav",
     "frames": "node render.mjs frames frames_out 30"
   },
   "dependencies": {

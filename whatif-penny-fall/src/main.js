@@ -1,6 +1,8 @@
-// What-if penny fall — SILENT 9:16 short, drawn every frame in code (2D canvas).
-// No voiceover, no Blender. Pure function of t (seconds) so GitHub Actions can
-// seek frame-by-frame and stitch PNGs with ffmpeg. Hand-drawn "boil" + Zach-D
+// What-if penny fall — 9:16 short, drawn every frame in code (2D canvas).
+// Voiceover + SFX/music are generated in CI (audio/tts_kokoro.py +
+// audio/synth_sfx.py from ../script.json) and muxed by audio/mix.sh.
+// No Blender. Pure function of t (seconds) so GitHub Actions can seek
+// frame-by-frame and stitch PNGs with ffmpeg. Hand-drawn "boil" + Zach-D
 // format: hook -> myth -> BUT twist -> build -> payoff. Captions 1-3 words.
 import { fontsReady } from './fonts.js';
 const W = 720, H = 1280;

@@ -1,6 +1,6 @@
 // Usage:
 //   node render.mjs stills 0.5,4.5,9,13,20,24,28,32 out_stills   -> PNG stills (720x1280)
-//   node render.mjs video out.mp4 [fps]                          -> frames piped to ffmpeg (NO audio)
+//   node render.mjs video out.mp4 [fps]                          -> frames piped to ffmpeg (silent; VO+SFX muxed later by audio/mix.sh)
 //   node render.mjs frames out_frames [fps]                      -> individual PNGs frame_0001.png... (for inspection / Blender-free pipeline)
 // Env: GL=swiftshader on CI runners without GPU (software WebGL not needed for 2D canvas, kept for parity)
 import { chromium } from 'playwright';

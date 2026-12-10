@@ -1,8 +1,10 @@
-name: Render penny-fall silent Short (GitHub-hosted)
+name: Render penny-fall voiced Short (GitHub-hosted)
 
-# NO Blender, NO voiceover, NO local rendering.
+# NO Blender, NO local rendering. Voiceover (Kokoro, free/local model) and a
+# code-synthesized SFX/music bed are generated HERE on the runner — no API key.
 # 2D canvas frames are drawn in code (src/main.js), captured by Playwright,
-# stitched by ffmpeg, scaled to 1080x1920, uploaded as a downloadable artifact.
+# stitched by ffmpeg, scaled to 1080x1920, mixed with VO+SFX, uploaded artifact.
+# Narration text/timings live in whatif-penny-fall/script.json.
 on:
   workflow_dispatch:
     inputs:
@@ -57,27 +59,40 @@ jobs:
           node-version: 20
           cache: npm
           cache-dependency-path: whatif-penny-fall/package-lock.json
-      - name: Install deps + Chromium + ffmpeg
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install deps + Chromium + ffmpeg + espeak-ng + Kokoro TTS
         working-directory: whatif-penny-fall
         run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg espeak-ng
           ffmpeg -version | head -1
           npm ci --no-audit --no-fund
           npx playwright install --with-deps chromium
-      - name: Render silent video frames -> MP4 (720x1280)
+          pip install --quiet "kokoro>=0.9.4" soundfile numpy
+      - name: Generate voiceover (Kokoro) + synthesized SFX/music bed
+        working-directory: whatif-penny-fall
+        run: |
+          python3 audio/tts_kokoro.py
+          python3 audio/synth_sfx.py script.json audio/sfx.wav
+          ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1 audio/vo.wav audio/sfx.wav
+      - name: Render video frames -> MP4 (720x1280)
         working-directory: whatif-penny-fall
         env:
           GL: swiftshader
         run: node render.mjs video penny_fall_silent.mp4 ${{ inputs.fps }}
-      - name: Scale to 1080x1920 (YouTube Shorts / Facebook Reels ready)
+      - name: Scale to 1080x1920 + mix voiceover/SFX (YouTube Shorts / Reels ready)
         working-directory: whatif-penny-fall
         run: |
           ffmpeg -y -i penny_fall_silent.mp4 -vf scale=1080:1920:flags=lanczos \
-            -c:v libx264 -crf 17 -pix_fmt yuv420p -an penny_fall_1080x1920.mp4
-          ffprobe -v error -show_entries stream=width,height,r_frame_rate,nb_frames -show_entries format=duration,size -of default=noprint_wrappers=1 penny_fall_1080x1920.mp4
-          ls -lh *.mp4
+            -c:v libx264 -crf 17 -pix_fmt yuv420p -an penny_fall_1080x1920_silent.mp4
+          bash audio/mix.sh penny_fall_1080x1920_silent.mp4 penny_fall_1080x1920.mp4 audio/vo.wav audio/sfx.wav
+          ffprobe -v error -show_entries stream=width,height,r_frame_rate,nb_frames,codec_type -show_entries format=duration,size -of default=noprint_wrappers=1 penny_fall_1080x1920.mp4
+          ls -lh *.mp4 audio/*.wav
       - uses: actions/upload-artifact@v4
         with:
           name: penny-fall-1080x1920
-          path: whatif-penny-fall/penny_fall_1080x1920.mp4
+          path: |
+            whatif-penny-fall/penny_fall_1080x1920.mp4
+            whatif-penny-fall/penny_fall_1080x1920_silent.mp4
           retention-days: 30

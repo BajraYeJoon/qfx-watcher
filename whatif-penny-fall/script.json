@@ -1,0 +1,19 @@
+{
+  "title": "What if you dropped a penny off a skyscraper?",
+  "duration": 34.0,
+  "voice": "am_michael",
+  "speed": 1.12,
+  "lines": [
+    { "id": "hook",   "start": 0.15, "text": "What if you dropped a penny off a skyscraper?" },
+    { "id": "myth",   "start": 4.30, "text": "Some people think it would fly like a bullet." },
+    { "id": "but",    "start": 8.10, "text": "But a penny is light, and flat." },
+    { "id": "but2",   "start": 10.45, "text": "It catches the air." },
+    { "id": "flutter","start": 12.60, "text": "So it flutters. It spins. Air pushes back." },
+    { "id": "cap",    "start": 18.10, "text": "It can never fall faster than nine meters per second." },
+    { "id": "cat",    "start": 22.60, "text": "That is slower than a falling cat." },
+    { "id": "tap",    "start": 26.60, "text": "So it would tap..." },
+    { "id": "tap2",   "start": 28.45, "text": "not crack your head." },
+    { "id": "payoff", "start": 30.60, "text": "A falling penny is harmless." },
+    { "id": "follow", "start": 32.45, "text": "Follow for more." }
+  ]
+}
