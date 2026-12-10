@@ -57,9 +57,11 @@ jobs:
           node-version: 20
           cache: npm
           cache-dependency-path: whatif-penny-fall/package-lock.json
-      - name: Install deps + Chromium
+      - name: Install deps + Chromium + ffmpeg
         working-directory: whatif-penny-fall
         run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          ffmpeg -version | head -1
           npm ci --no-audit --no-fund
           npx playwright install --with-deps chromium
       - name: Render silent video frames -> MP4 (720x1280)

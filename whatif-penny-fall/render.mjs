@@ -51,6 +51,12 @@ try {
     const fps = Number(b || 30), dur = await page.evaluate(() => window.DURATION);
     const n1 = Math.floor(dur * fps);
     const ff = spawn('ffmpeg', ['-y', '-v', 'error', '-f', 'image2pipe', '-framerate', String(fps), '-c:v', 'png', '-i', '-', '-an', '-c:v', 'libx264', '-preset', 'medium', '-crf', '16', '-pix_fmt', 'yuv420p', a], { stdio: ['pipe', 'inherit', 'inherit'] });
+    // Fail clearly if ffmpeg is missing (e.g. a bare CI runner) instead of
+    // an unhandled 'error' event / ENOENT stack trace.
+    let ffError = null;
+    ff.on('error', (e) => { ffError = e; });
+    ff.stdin.on('error', () => {}); // ignore EPIPE if ffmpeg died; ffError/close code reports it
+    const ffDone = new Promise((resolve) => ff.on('close', (code) => resolve(code)));
     const T0 = Date.now();
     for (let n = 0; n < n1; n++) {
       await page.evaluate(tt => window.renderAt(tt), n / fps);
@@ -59,7 +65,14 @@ try {
       if (n % 90 === 0) console.log(`frame ${n}/${n1} ${((Date.now() - T0) / (n + 1)).toFixed(0)} ms/frame`);
     }
     ff.stdin.end();
-    await new Promise(r => ff.on('close', r));
+    const ffCode = await ffDone;
+    if (ffError) {
+      console.error(`ffmpeg failed to start: ${ffError.message}`);
+      console.error('Install it first: sudo apt-get install -y ffmpeg  (the GitHub Actions workflow now does this).');
+      process.exitCode = 1;
+      return;
+    }
+    if (ffCode !== 0) { console.error(`ffmpeg exited with code ${ffCode}`); process.exitCode = 1; return; }
     console.log(`video done ${a} (${n1} frames @ ${fps}fps)`);
   }
 } finally {
