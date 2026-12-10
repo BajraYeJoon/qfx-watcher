@@ -47,7 +47,7 @@ jobs:
             https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/voices-v1.0.bin
           pip install -q kokoro-onnx espeakng-loader soundfile
           KOKORO_KIT=$GITHUB_WORKSPACE/kit python3 ../tools/tts_kokoro.py af_heart 0.88
-          cp audio/vo_kokoro.wav audio/vo.wav
+          python3 ../tools/pad_vo.py audio audio/vo.wav
           ffprobe -v error -show_entries format=duration -of csv=p=0 audio/vo.wav
 
       - name: Scale to 1080x1920 + mux voice
