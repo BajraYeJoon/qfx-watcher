@@ -1,0 +1,49 @@
+name: Render Zach-style what-if video (heavy)
+
+on:
+  workflow_dispatch:
+    inputs:
+      fps:
+        description: 'FPS'
+        type: string
+        default: '30'
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: whatif_armor/package-lock.json
+
+      - name: Install deps + Chromium
+        working-directory: whatif_armor
+        run: |
+          npm ci --no-audit --no-fund
+          npx playwright install --with-deps chromium
+
+      - name: Render video (software WebGL on runner)
+        working-directory: whatif_armor
+        env:
+          GL: swiftshader
+        run: node render.mjs video whatif_armor.mp4 ${{ inputs.fps }}
+
+      - name: Scale to 1080x1920
+        working-directory: whatif_armor
+        run: |
+          ffmpeg -y -i whatif_armor.mp4 -vf scale=1080:1920:flags=lanczos \
+            -c:v libx264 -crf 17 -pix_fmt yuv420p whatif_armor_1080x1920.mp4
+          ls -lh *.mp4
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: zach-whatif-video
+          path: whatif_armor/whatif_armor_1080x1920.mp4
+          retention-days: 30

@@ -40,6 +40,10 @@ scene.frame_end = FRAME_END
 scene.render.image_settings.file_format = 'PNG'
 scene.render.filepath = os.path.join(OUT, "frame_")
 scene.render.film_transparent = False
+try:
+    scene.eevee.taa_render_samples = int(os.environ.get("SAMPLES", "32"))
+except Exception:
+    pass
 # world: deep space blue-black
 world = bpy.data.worlds.new("Space")
 scene.world = world
@@ -51,13 +55,17 @@ world.node_tree.nodes["Background"].inputs[1].default_value = 1.0
 bpy.ops.mesh.primitive_uv_sphere_add(radius=2.0, location=(0, 0, 0), segments=48, ring_count=24)
 earth = bpy.context.object
 earth.name = "Earth"
+for p in earth.data.polygons:
+    p.use_smooth = True
 earth.data.materials.append(mat("EarthBlue", (0.05, 0.25, 0.85), 0.35))
 
 # Asteroid (rocky brown-grey icosphere, slightly deformed look via scale)
-bpy.ops.mesh.primitive_ico_sphere_add(radius=0.45, location=(6.5, 2.2, 2.5), subdivisions=3)
+bpy.ops.mesh.primitive_ico_sphere_add(radius=0.45, location=(6.0, -2.0, 3.2), subdivisions=3)
 rock = bpy.context.object
 rock.name = "Asteroid"
 rock.scale = (1.25, 0.85, 1.0)
+for p in rock.data.polygons:
+    p.use_smooth = True
 rock.data.materials.append(mat("Rock", (0.42, 0.32, 0.24), 0.95))
 
 # Impact ripple ring (torus, scaled up + faded by scale pulse at impact frames)
@@ -91,8 +99,8 @@ scene.camera = cam
 
 # --- Animation ---
 # Rock flies from start to Earth surface point near (1.4, 0.6, 1.2) by frame 78, then stops (embedded).
-start = (6.5, 2.2, 2.5)
-impact = (1.55, 0.55, 1.25)
+start = (6.0, -2.0, 3.2)
+impact = (1.35, -1.15, 1.15)
 rock.location = start
 rock.keyframe_insert("location", frame=1)
 rock.location = impact

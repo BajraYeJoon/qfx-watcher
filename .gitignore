@@ -3,3 +3,9 @@ node_modules/
 playwright-report/
 test-results/
 .env
+
+frames/
+frames_test/
+stills_test/
+whatif_armor/stills/
+*.mp4
