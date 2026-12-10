@@ -9,3 +9,7 @@ frames_test/
 stills_test/
 whatif_armor/stills/
 *.mp4
+
+whatif-penny-fall/stills_out/
+whatif-penny-fall/frames_out/
+whatif-penny-fall/*.mp4

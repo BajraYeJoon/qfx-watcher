@@ -1,0 +1,16 @@
+{
+  "name": "whatif-penny-fall",
+  "version": "1.0.0",
+  "description": "Silent hand-drawn 9:16 what-if short (no voiceover, no Blender). Frames drawn in code, rendered on GitHub Actions.",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "stills": "node render.mjs stills 0.5,4.5,9,13,20,24,28,32 stills_out",
+    "video": "node render.mjs video penny_fall_silent.mp4 30",
+    "frames": "node render.mjs frames frames_out 30"
+  },
+  "dependencies": {
+    "@fontsource/montserrat": "^5.3.1",
+    "playwright": "^1.65.2"
+  }
+}
