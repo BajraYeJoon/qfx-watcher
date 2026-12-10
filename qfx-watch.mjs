@@ -45,8 +45,13 @@ const STATE_PATH = path.resolve(String(arg('--state', '.qfx-watch-state.json')))
 const DRY_RUN = process.argv.includes('--dry-run');
 const BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN;
 const CHAT_ID = process.env.TELEGRAM_CHAT_ID;
-// Heartbeat status ping interval in minutes. 0 = off. Default 2 (every cycle).
-const STATUS_EVERY_MINUTES = Number(process.env.STATUS_EVERY_MINUTES ?? '2');
+// Scheduled status pings (Kathmandu), comma-list "HH:MM,HH:MM". Empty/off = disabled.
+// Real booking alert fires immediately anytime, independent of this.
+const STATUS_TIMES_RAW = (process.env.STATUS_TIMES ?? '12:30,18:30').trim();
+const STATUS_TIMES = (!STATUS_TIMES_RAW || STATUS_TIMES_RAW === '0' || /off/i.test(STATUS_TIMES_RAW))
+  ? []
+  : STATUS_TIMES_RAW.split(',').map((s) => s.trim()).filter((s) => /^\d{2}:\d{2}$/.test(s));
+const STATUS_TZ = process.env.STATUS_TZ || 'Asia/Kathmandu';
 
 const norm = (s) => (s || '').replace(/\s+/g, ' ').trim();
 
@@ -196,6 +201,34 @@ async function inspectDetail(page, url) {
   }
 }
 
+function kathmanduNow(date = new Date()) {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: STATUS_TZ, year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', minute: '2-digit', hour12: false,
+  }).formatToParts(date);
+  const m = {};
+  for (const p of parts) m[p.type] = p.value;
+  const hh = m.hour === '24' ? '00' : m.hour;
+  const minutes = Number(hh) * 60 + Number(m.minute);
+  return { dateStr: m.year + '-' + m.month + '-' + m.day, hhmm: hh + ':' + m.minute, minutes };
+}
+
+function dueStatusSlot(state) {
+  if (!STATUS_TIMES.length) return null;
+  state.statusSent = state.statusSent || {};
+  const now = kathmanduNow();
+  for (const slot of STATUS_TIMES) {
+    const [h, min] = slot.split(':').map(Number);
+    const slotMin = h * 60 + min;
+    // Due from slot time until 20 min after (covers cron delay / 90s loop).
+    if (now.minutes >= slotMin && now.minutes < slotMin + 20) {
+      const key = now.dateStr + '@' + slot;
+      if (!state.statusSent[key]) return { key, slot, now };
+    }
+  }
+  return null;
+}
+
 function buildStatusMessage(result) {
   const status = result.bookingOpen
     ? 'BOOKING OPEN / TICKETS LIKELY AVAILABLE'
@@ -334,19 +367,19 @@ async function main() {
         log('No match found yet.');
       }
 
-      // Heartbeat status message (so you know it is alive, not just silent).
-      if (STATUS_EVERY_MINUTES > 0 && !result.bookingOpen) {
-        const lastStatusAt = state.lastStatusAt ? Date.parse(state.lastStatusAt) : 0;
-        const due = Date.now() - lastStatusAt >= STATUS_EVERY_MINUTES * 60000;
-        if (due) {
-          const msg = buildStatusMessage(result);
+      // Scheduled status ping only (midday/evening). Not spam.
+      // Booking-open alert above fires immediately, anytime.
+      if (!result.bookingOpen) {
+        const slot = dueStatusSlot(state);
+        if (slot) {
+          const msg = buildStatusMessage(result) + '\nSlot: ' + slot.slot + ' ' + STATUS_TZ;
           if (DRY_RUN) {
-            log('[dry-run] Would send status message:\n' + msg);
+            log('[dry-run] Would send scheduled status:\n' + msg);
           } else {
             await sendTelegram(msg);
-            state.lastStatusAt = new Date().toISOString();
+            state.statusSent[slot.key] = new Date().toISOString();
             saveState(state);
-            log('Heartbeat status sent.');
+            log('Scheduled status sent for ' + slot.key);
           }
         }
       }
